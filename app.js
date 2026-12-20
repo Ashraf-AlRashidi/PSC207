@@ -1,559 +1,684 @@
-// ==================== منطق التفاعل لمنصة البشمهندس أشروووف ====================
+/* ==========================================================================
+   منصة قضايا دولية معاصرة - إعداد البشمهندس أشروووف
+   ملف المنطق الأساسي (الشرح - أسئلة الفاينل - الأسئلة العادية - البصمجة)
+   ========================================================================== */
 
-let currentMainSection = 'summaries';
-let activePartId = 'part1';
-let activeSubTab = 'summary'; // 'summary' | 'practice' | 'midterm'
-let partStudyMode = {}; // { part1_practice: false, part1_midterm: false }
-let userPartAnswers = {}; // { qId: chosenIdx }
+let finalStudyMode = true;
+let normalStudyMode = false;
 
-let fcIndex = 0;
-let fcFlipped = false;
+let finalUserAnswers = {};
+let normalUserAnswers = {};
 
-// حالة محاكي الامتحان
-let examActive = false;
-let examQuestions = [];
-let examAnswers = {};
-let examTimerInterval = null;
-let examSecondsLeft = 0;
+// فهرس سريع للأسئلة لتحديث الكارت في مكانه بدون قفز الصفحة على الموبايل
+let finalQuestionsMap = {};
+let normalQuestionsMap = {};
 
 document.addEventListener('DOMContentLoaded', () => {
-  renderPartsPills();
-  renderActivePart();
-  renderBasmaga();
-  renderPastExamPaper();
+  initTheme();
+  populateSelects();
+  renderExplainSection();
+  renderFinalQuestions();
+  renderNormalQuestions();
+  renderBasmagaTriggers();
+  renderBasmagaComparisons();
+  renderBasmagaNumbers();
+  renderBasmagaTraps();
   sendVisitorNotification();
 });
 
-// ==================== التنقل بين الأقسام الرئيسية ====================
-function switchMainSection(secId) {
-  currentMainSection = secId;
-  document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
-  const target = document.getElementById(`sec-${secId}`);
-  if (target) target.classList.add('active');
+/* ==================== المظهر (النهاري الافتراضي / الليلي) ==================== */
+function initTheme() {
+  const saved = localStorage.getItem('ashraf_global_theme_v2');
+  const isDark = saved === 'dark';
+  applyTheme(isDark);
+}
 
-  document.querySelectorAll('.main-nav-btn, .dock-item').forEach(btn => {
+function toggleTheme() {
+  const isDark = !document.body.classList.contains('dark-mode');
+  localStorage.setItem('ashraf_global_theme_v2', isDark ? 'dark' : 'light');
+  applyTheme(isDark);
+}
+
+function applyTheme(isDark) {
+  document.body.classList.toggle('dark-mode', isDark);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) {
+    btn.textContent = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', isDark ? '#141619' : '#F6F7F9');
+  }
+}
+
+/* ==================== التنقل بين الأقسام الـ 4 ==================== */
+function switchSection(secId) {
+  document.querySelectorAll('.page-section').forEach((sec) => {
+    sec.classList.toggle('active', sec.id === `sec-${secId}`);
+  });
+
+  document.querySelectorAll('.tab-btn, .mnav-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.sec === secId);
   });
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function toggleTheme() {
-  document.body.classList.toggle('light-mode');
-  const btn = document.getElementById('themeToggleBtn');
-  btn.textContent = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
-}
+/* ==================== تعبئة قوائم اختيار المحاضرات بالترتيب ==================== */
+function populateSelects() {
+  const parts = COURSE_DATA.parts || [];
 
-// ==================== شريط اختيار الأجزاء والتبويبات الـ 3 ====================
-function renderPartsPills() {
-  const bar = document.getElementById('partsPillsBar');
-  if (!bar) return;
+  const totalFinal = parts.reduce((sum, p) => sum + (p.midtermQuestions || []).length, 0);
+  const afterMidFinal = parts
+    .filter((p) => p.group === 'final')
+    .reduce((sum, p) => sum + (p.midtermQuestions || []).length, 0);
+  const beforeMidFinal = parts
+    .filter((p) => p.group === 'midterm')
+    .reduce((sum, p) => sum + (p.midtermQuestions || []).length, 0);
 
-  bar.innerHTML = COURSE_DATA.parts.map((p, idx) => `
-    <button class="part-pill-btn ${p.id === activePartId ? 'active' : ''}" onclick="selectPart('${p.id}')">
-      ${p.icon} الجزء ${idx + 1}
-    </button>
-  `).join('');
-}
+  const totalNormal = parts.reduce((sum, p) => sum + (p.practiceQuestions || []).length, 0);
+  const afterMidNormal = parts
+    .filter((p) => p.group === 'final')
+    .reduce((sum, p) => sum + (p.practiceQuestions || []).length, 0);
+  const beforeMidNormal = parts
+    .filter((p) => p.group === 'midterm')
+    .reduce((sum, p) => sum + (p.practiceQuestions || []).length, 0);
 
-function selectPart(partId) {
-  activePartId = partId;
-  renderPartsPills();
-  renderActivePart();
-}
-
-function switchPartSubTab(tabName) {
-  activeSubTab = tabName;
-  document.querySelectorAll('#partSubTabsBar .sub-tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === tabName);
-  });
-  renderActivePart();
-}
-
-function renderActivePart() {
-  const part = COURSE_DATA.parts.find(x => x.id === activePartId) || COURSE_DATA.parts[0];
-  if (!part) return;
-
-  // تحديث شريط العنوان المدمج
-  const badgeEl = document.getElementById('activePartBadge');
-  const titleEl = document.getElementById('activePartTitle');
-  if (badgeEl) badgeEl.textContent = part.navTitle;
-  if (titleEl) titleEl.textContent = part.title;
-
-  // تحديث عداد الأسئلة في أزرار التبويب الفرعية
-  const subBar = document.getElementById('partSubTabsBar');
-  if (subBar) {
-    subBar.innerHTML = `
-      <button class="sub-tab-btn ${activeSubTab === 'summary' ? 'active' : ''}" onclick="switchPartSubTab('summary')">
-        📖 التلخيص
-      </button>
-      <button class="sub-tab-btn ${activeSubTab === 'practice' ? 'active' : ''}" onclick="switchPartSubTab('practice')">
-        ❓ أسئلة (${part.practiceQuestions.length})
-      </button>
-      <button class="sub-tab-btn ${activeSubTab === 'midterm' ? 'active' : ''}" onclick="switchPartSubTab('midterm')">
-        🎯 الميد (${part.midtermQuestions.length})
-      </button>
+  // 1. قائمة الشرح
+  const explainSelect = document.getElementById('explainLecSelect');
+  if (explainSelect) {
+    let html = `
+      <option value="all">عرض الشرح كامل بالترتيب (من م1 إلى م12)</option>
+      <option value="final">محاضرات ما بعد الميد فقط (م6 إلى م12)</option>
+      <option value="midterm">محاضرات ما قبل الميد فقط (م1 إلى م5)</option>
     `;
+    parts.forEach((p) => {
+      html += `<option value="${p.id}">${p.shortLabel} - ${p.title}</option>`;
+    });
+    explainSelect.innerHTML = html;
   }
 
-  const container = document.getElementById('activePartContent');
-  if (!container) return;
-
-  if (activeSubTab === 'summary') {
-    container.innerHTML = renderPartSummaryHTML(part);
-  } else if (activeSubTab === 'practice') {
-    container.innerHTML = renderPartQuestionsHTML(part, 'practice', part.practiceQuestions, `❓ أسئلة ${part.navTitle}`);
-  } else if (activeSubTab === 'midterm') {
-    container.innerHTML = renderPartQuestionsHTML(part, 'midterm', part.midtermQuestions, `🎯 أسئلة الميد اللي فات على ${part.navTitle}`);
-  }
-}
-
-function renderPartSummaryHTML(part) {
-  return `
-    ${part.summaryBlocks.map(block => `
-      <div class="sub-section">
-        <h3 class="sub-heading">📌 ${block.heading}</h3>
-
-        ${block.items ? `
-          <ul class="points-list">
-            ${block.items.map((item, idx) => `
-              <li>${block.ordered ? `<strong style="color:var(--gold); margin-left:4px;">${idx + 1}.</strong> ` : ''}${item}</li>
-            `).join('')}
-          </ul>
-        ` : ''}
-
-        ${block.subBlocks ? block.subBlocks.map(sb => `
-          <div class="sub-block-card">
-            <div class="sub-block-title">🔹 ${sb.subTitle}</div>
-            <ul class="points-list">
-              ${sb.bullets.map(b => `<li>${b}</li>`).join('')}
-            </ul>
-          </div>
-        `).join('') : ''}
-      </div>
-    `).join('')}
-
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-      <button class="btn-primary" style="flex:1; justify-content:center;" onclick="switchPartSubTab('practice')">
-        ❓ حل أسئلة الجزء (${part.practiceQuestions.length} سؤال) ⬅️
-      </button>
-      <button class="btn-gold" style="flex:1; justify-content:center;" onclick="switchPartSubTab('midterm')">
-        🎯 أسئلة الميد اللي فات (${part.midtermQuestions.length} سؤال) ⬅️
-      </button>
-    </div>
-  `;
-}
-
-function renderPartQuestionsHTML(part, modeKey, qList, headingTitle) {
-  const stateKey = `${part.id}_${modeKey}`;
-  const isStudy = !!partStudyMode[stateKey];
-
-  let answeredCount = 0;
-  let correctCount = 0;
-  qList.forEach(q => {
-    if (userPartAnswers[q.id] !== undefined) {
-      answeredCount++;
-      if (userPartAnswers[q.id] === q.ans) correctCount++;
-    }
-  });
-
-  return `
-    <div class="controls-bar">
-      <div>
-        <div style="font-size:0.9rem; font-weight:800; color:var(--gold);">${headingTitle}</div>
-        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">
-          تم حل: <strong>${answeredCount}/${qList.length}</strong> | صح: <strong style="color:var(--emerald);">${correctCount}</strong> ✅
-        </div>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="${isStudy ? 'btn-primary' : 'btn-gold'}" onclick="togglePartStudyMode('${part.id}', '${modeKey}')">
-          ${isStudy ? '🎯 وضع الاختبار' : '📖 إظهار كل الإجابات'}
-        </button>
-        <button class="btn-outline" onclick="resetPartQuestions('${part.id}', '${modeKey}')">
-          🔄 تصفير
-        </button>
-      </div>
-    </div>
-
-    <div>
-      ${qList.map((item, idx) => {
-        const userChoice = userPartAnswers[item.id];
-        const isAnswered = userChoice !== undefined;
-        const showAns = isStudy || isAnswered;
-        const badgeLabel = item.examRef ? `📌 ${item.examRef}` : `سؤال ${item.num || (idx + 1)}`;
-        const subType = item.type ? `<span style="font-size:0.75rem; color:var(--gold); font-weight:800;">${item.type}</span>` : `<span style="font-size:0.75rem; color:var(--emerald); font-weight:800;">ميدتيرم سابق</span>`;
-
-        return `
-          <div class="question-card">
-            <div class="question-header">
-              <span class="q-num">${badgeLabel}</span>
-              ${subType}
-            </div>
-            <div class="q-text">${item.q}</div>
-            <div class="options-list">
-              ${item.options.map((opt, oIdx) => {
-                let cls = 'option-btn';
-                let icon = '';
-                if (showAns) {
-                  cls += ' disabled';
-                  if (oIdx === item.ans) {
-                    cls += ' correct';
-                    icon = '✅';
-                  } else if (isAnswered && oIdx === userChoice && userChoice !== item.ans) {
-                    cls += ' wrong';
-                    icon = '❌';
-                  }
-                }
-                return `
-                  <button class="${cls}" onclick="answerPartQuestion('${part.id}', '${item.id}', ${oIdx})">
-                    <span>${opt}</span>
-                    <span>${icon}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-            <div class="q-exp ${showAns ? 'visible' : ''}">
-              <strong>💡 التفسير:</strong> ${item.exp}
-            </div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-  `;
-}
-
-function answerPartQuestion(partId, qId, optIdx) {
-  const stateKey = `${partId}_${activeSubTab}`;
-  if (partStudyMode[stateKey] || userPartAnswers[qId] !== undefined) return;
-  userPartAnswers[qId] = optIdx;
-  renderActivePart();
-}
-
-function togglePartStudyMode(partId, modeKey) {
-  const stateKey = `${partId}_${modeKey}`;
-  partStudyMode[stateKey] = !partStudyMode[stateKey];
-  renderActivePart();
-}
-
-function resetPartQuestions(partId, modeKey) {
-  const part = COURSE_DATA.parts.find(x => x.id === partId);
-  if (!part) return;
-  const list = modeKey === 'practice' ? part.practiceQuestions : part.midtermQuestions;
-  list.forEach(q => delete userPartAnswers[q.id]);
-  renderActivePart();
-}
-
-// ==================== قسم البصمجة 🔥 ====================
-function renderBasmaga() {
-  updateFlashcard();
-  filterBasmagaTriggers();
-
-  const numGrid = document.getElementById('basmagaNumbersGrid');
-  if (numGrid) {
-    numGrid.innerHTML = COURSE_DATA.basmaga.numbers.map(n => `
-      <div class="num-card">
-        <div class="num-val">${n.num}</div>
-        <div class="num-label">${n.label}</div>
-      </div>
-    `).join('');
-  }
-
-  const trapsContainer = document.getElementById('basmagaTrapsList');
-  if (trapsContainer) {
-    trapsContainer.innerHTML = COURSE_DATA.basmaga.tfTraps.map(t => `
-      <div class="trap-card">
-        <div class="trap-stmt">⚠️ "${t.statement}"</div>
-        <span class="trap-ans">${t.answer}</span>
-        <div class="trap-fix">✔️ التصحيح: ${t.fix}</div>
-      </div>
-    `).join('');
-  }
-}
-
-function filterBasmagaTriggers() {
-  const search = (document.getElementById('basmagaSearch')?.value || '').trim().toLowerCase();
-  const grid = document.getElementById('basmagaTriggersGrid');
-  if (!grid) return;
-
-  const list = COURSE_DATA.basmaga.triggers.filter(t =>
-    !search || t.seen.toLowerCase().includes(search) || t.choose.toLowerCase().includes(search) || t.tag.toLowerCase().includes(search)
-  );
-
-  grid.innerHTML = list.map(t => `
-    <div class="trigger-card">
-      <span class="trigger-tag">🔥 ${t.tag}</span>
-      <div class="trigger-seen">👁️ أول ما تشوف: <strong style="color:var(--text-main);">${t.seen}</strong></div>
-      <div class="trigger-choose">🎯 اختار: ${t.choose}</div>
-    </div>
-  `).join('');
-}
-
-function updateFlashcard() {
-  const list = COURSE_DATA.basmaga.triggers;
-  if (!list.length) return;
-  const item = list[fcIndex];
-  const box = document.getElementById('flashcardBox');
-  if (!box) return;
-
-  if (!fcFlipped) {
-    box.innerHTML = `
-      <div class="fc-hint">⚡ كارت (${fcIndex + 1} / ${list.length}) — اضغط لإظهار الإجابة</div>
-      <div class="fc-content">أول ما تشوف في الامتحان:<br><span style="color:var(--cyan);">« ${item.seen} »</span></div>
+  // 2. قائمة أسئلة الفاينل
+  const finalSelect = document.getElementById('finalLecSelect');
+  if (finalSelect) {
+    let html = `
+      <option value="all">كل المحاضرات بالترتيب (م1 إلى م12) - ${totalFinal} سؤال</option>
+      <option value="final">محاضرات ما بعد الميد (م6 إلى م12) - ${afterMidFinal} سؤال</option>
+      <option value="midterm">محاضرات ما قبل الميد (م1 إلى م5) - ${beforeMidFinal} سؤال</option>
     `;
-  } else {
-    box.innerHTML = `
-      <div class="fc-hint" style="color:var(--emerald);">✅ الإجابة الفورية</div>
-      <div class="fc-content" style="color:var(--gold-light);">🎯 ${item.choose}</div>
+    parts.forEach((p) => {
+      const count = (p.midtermQuestions || []).length;
+      html += `<option value="${p.id}">${p.shortLabel} - ${p.title} (${count} سؤال)</option>`;
+    });
+    finalSelect.innerHTML = html;
+  }
+
+  // 3. قائمة الأسئلة العادية
+  const normalSelect = document.getElementById('normalLecSelect');
+  if (normalSelect) {
+    let html = `
+      <option value="all">كل المحاضرات بالترتيب (م1 إلى م12) - ${totalNormal} سؤال</option>
+      <option value="final">محاضرات ما بعد الميد (م6 إلى م12) - ${afterMidNormal} سؤال</option>
+      <option value="midterm">محاضرات ما قبل الميد (م1 إلى م5) - ${beforeMidNormal} سؤال</option>
     `;
+    parts.forEach((p) => {
+      const count = (p.practiceQuestions || []).length;
+      html += `<option value="${p.id}">${p.shortLabel} - ${p.title} (${count} سؤال)</option>`;
+    });
+    normalSelect.innerHTML = html;
   }
 }
 
-function flipFlashcard() {
-  fcFlipped = !fcFlipped;
-  updateFlashcard();
+function getFilteredParts(filterValue) {
+  const parts = COURSE_DATA.parts || [];
+  if (filterValue === 'all') return parts;
+  if (filterValue === 'final') return parts.filter((p) => p.group === 'final');
+  if (filterValue === 'midterm') return parts.filter((p) => p.group === 'midterm');
+  return parts.filter((p) => p.id === filterValue);
 }
 
-function nextFlashcard(dir) {
-  const len = COURSE_DATA.basmaga.triggers.length;
-  fcIndex = (fcIndex + dir + len) % len;
-  fcFlipped = false;
-  updateFlashcard();
-}
+/* ==================== 1. قسم الشرح كامل بالترتيب ==================== */
+function renderExplainSection() {
+  const container = document.getElementById('explainContainer');
+  const select = document.getElementById('explainLecSelect');
+  if (!container || !select) return;
 
-function randomFlashcard() {
-  const len = COURSE_DATA.basmaga.triggers.length;
-  fcIndex = Math.floor(Math.random() * len);
-  fcFlipped = false;
-  updateFlashcard();
-}
-
-// ==================== قسم امتحان السنة اللي فاتت ومحاكي الامتحان ====================
-function renderPastExamPaper() {
-  const container = document.getElementById('pastPaperQuestions');
-  if (!container) return;
-
-  const search = (document.getElementById('pastExamSearch')?.value || '').trim().toLowerCase();
-  const list = COURSE_DATA.questions.filter(item =>
-    !search || item.q.toLowerCase().includes(search) || item.options.some(o => o.toLowerCase().includes(search))
-  );
-
-  container.innerHTML = list.map(item => `
-    <div class="question-card">
-      <div class="question-header">
-        <span class="q-num">السؤال ${item.id}</span>
-        <span style="color:var(--emerald); font-weight:800; font-size:0.76rem;">✔ محلول</span>
-      </div>
-      <div class="q-text">${item.q}</div>
-      <div class="options-list">
-        ${item.options.map((opt, idx) => `
-          <div class="option-btn disabled ${idx === item.ans ? 'correct' : ''}">
-            <span>${opt}</span>
-            <span>${idx === item.ans ? '✅' : ''}</span>
-          </div>
-        `).join('')}
-      </div>
-      <div class="q-exp visible">
-        <strong>📌 التوضيح:</strong> ${item.exp}
-      </div>
-    </div>
-  `).join('');
-}
-
-function startExamSimulator(count) {
-  document.getElementById('examSimulatorArea').style.display = 'block';
-  document.getElementById('examCertificateContainer').innerHTML = '';
-
-  const shuffled = [...COURSE_DATA.questions].sort(() => Math.random() - 0.5);
-  examQuestions = count === 88 ? [...COURSE_DATA.questions] : shuffled.slice(0, count);
-  examAnswers = {};
-  examActive = true;
-  examSecondsLeft = count * 45;
-
-  clearInterval(examTimerInterval);
-  updateTimerUI();
-  examTimerInterval = setInterval(() => {
-    examSecondsLeft--;
-    updateTimerUI();
-    if (examSecondsLeft <= 0) {
-      finishExamSimulator();
-    }
-  }, 1000);
-
-  renderSimulatorQuestions();
-}
-
-function updateTimerUI() {
-  const mins = Math.floor(examSecondsLeft / 60);
-  const secs = examSecondsLeft % 60;
-  const el = document.getElementById('examTimerDisplay');
-  if (el) {
-    el.textContent = `⏱️ ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-}
-
-function selectExamOption(qId, optIdx) {
-  if (!examActive) return;
-  examAnswers[qId] = optIdx;
-  renderSimulatorQuestions();
-}
-
-function renderSimulatorQuestions() {
-  const container = document.getElementById('simulatorQuestionsList');
-  if (!container) return;
-
-  const answeredCount = Object.keys(examAnswers).length;
-  const progEl = document.getElementById('examProgressText');
-  if (progEl) {
-    progEl.textContent = `تم حل ${answeredCount} من ${examQuestions.length}`;
-  }
-
-  container.innerHTML = examQuestions.map((item, index) => {
-    const chosen = examAnswers[item.id];
-    return `
-      <div class="question-card">
-        <div class="question-header">
-          <span class="q-num">سؤال ${index + 1}</span>
-          ${!examActive ? (chosen === item.ans ? '<span style="color:var(--emerald);font-weight:800;font-size:0.78rem;">✅ صح</span>' : '<span style="color:var(--rose);font-weight:800;font-size:0.78rem;">❌ خطأ</span>') : ''}
-        </div>
-        <div class="q-text">${item.q}</div>
-        <div class="options-list">
-          ${item.options.map((opt, idx) => {
-            let cls = 'option-btn';
-            if (examActive && chosen === idx) {
-              cls += ' correct';
-            } else if (!examActive) {
-              cls += ' disabled';
-              if (idx === item.ans) cls += ' correct';
-              else if (chosen === idx) cls += ' wrong';
-            }
-            return `
-              <button class="${cls}" onclick="selectExamOption(${item.id}, ${idx})">
-                <span>${opt}</span>
-                <span>${examActive && chosen === idx ? '☑️' : (!examActive && idx === item.ans ? '✅' : '')}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-        ${!examActive ? `<div class="q-exp visible"><strong>💡 الشرح:</strong> ${item.exp}</div>` : ''}
-      </div>
-    `;
-  }).join('');
-}
-
-function finishExamSimulator() {
-  clearInterval(examTimerInterval);
-  examActive = false;
-
-  let score = 0;
-  examQuestions.forEach(q => {
-    if (examAnswers[q.id] === q.ans) score++;
-  });
-
-  const pct = Math.round((score / examQuestions.length) * 100);
-  let gradeTitle = '';
-  if (pct >= 90) gradeTitle = 'امتياز (بصمجي معتمد من البشمهندس أشروووف 👑)';
-  else if (pct >= 80) gradeTitle = 'جيد جداً 🌟';
-  else if (pct >= 65) gradeTitle = 'جيد 💪';
-  else gradeTitle = 'يحتاج مراجعة قسم البصمجة 📚';
-
-  const certContainer = document.getElementById('examCertificateContainer');
-  certContainer.innerHTML = `
-    <div class="certificate-box">
-      <div style="font-size:2rem;">👑🏆</div>
-      <h3 style="color:var(--gold); font-size:1.15rem; margin-bottom:4px;">
-        نتيجة الاختبار — منصة البشمهندس أشروووف
-      </h3>
-      <div style="font-size:1.8rem; font-weight:900; color:var(--emerald); margin-bottom:4px;">
-        ${score} / ${examQuestions.length} (${pct}%)
-      </div>
-      <div style="font-size:0.92rem; font-weight:800; color:var(--gold-light);">
-        ${gradeTitle}
-      </div>
-    </div>
-  `;
-
-  renderSimulatorQuestions();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// ============================================================================
-// نظام إشعار المطور الصامت عند دخول أي زائر للموقع (Silent Visitor Alert)
-// يعمل في الخلفية تماماً بدون أن يشعر أو يرى المستخدم أي شيء
-// ============================================================================
-async function sendVisitorNotification() {
-  const notifCfg = COURSE_DATA.config?.notifications;
-  if (!notifCfg || !notifCfg.enabled) return;
-
-  if (notifCfg.notifyOncePerSession && sessionStorage.getItem("ashraf_global_site_visited")) {
+  const selectedParts = getFilteredParts(select.value);
+  if (!selectedParts.length) {
+    container.innerHTML = '<div class="empty-box">لا يوجد محتوى مطابق للعرض.</div>';
     return;
   }
 
-  const ua = navigator.userAgent || "";
+  container.innerHTML = selectedParts
+    .map((part) => {
+      const blocksHtml = (part.summaryBlocks || [])
+        .map((block) => {
+          let inner = '';
+
+          if (block.table) {
+            inner += renderTableHtml(block.table.headers, block.table.rows);
+          }
+
+          if (Array.isArray(block.items) && block.items.length) {
+            inner += `<ul class="bullet-list">${block.items
+              .map((item, idx) =>
+                block.ordered
+                  ? `<li><strong>${idx + 1}.</strong> ${item}</li>`
+                  : `<li>${item}</li>`
+              )
+              .join('')}</ul>`;
+          }
+
+          if (Array.isArray(block.subBlocks) && block.subBlocks.length) {
+            inner += block.subBlocks
+              .map(
+                (sb) => `
+                  <div class="sub-block">
+                    <div class="sub-block-title">${sb.subTitle}</div>
+                    <ul class="bullet-list">
+                      ${(sb.bullets || []).map((b) => `<li>${b}</li>`).join('')}
+                    </ul>
+                  </div>
+                `
+              )
+              .join('');
+          }
+
+          return `
+            <div class="block-group">
+              <h3 class="block-heading">${block.heading}</h3>
+              ${inner}
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <article class="lecture-card">
+          <div class="lecture-header">
+            <div class="lecture-badge">${part.badge}</div>
+            <h2 class="lecture-title">${part.shortLabel}: ${part.title}</h2>
+          </div>
+          ${blocksHtml}
+        </article>
+      `;
+    })
+    .join('');
+}
+
+function renderTableHtml(headers, rows) {
+  return `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>${(headers || []).map((h) => `<th>${h}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          ${(rows || [])
+            .map(
+              (row) =>
+                `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ==================== أدوات مشتركة لعرض الأسئلة ==================== */
+function matchesSearch(q, part, query) {
+  if (!query) return true;
+  const hay = [
+    q.q || '',
+    q.exp || '',
+    q.examRef || '',
+    q.type || '',
+    part.shortLabel || '',
+    part.title || '',
+    ...(q.options || [])
+  ]
+    .join(' ')
+    .toLowerCase();
+  return hay.includes(query);
+}
+
+function buildQuestionCardInner(entry, isStudyMode, userAnswer, clickFnName) {
+  const { key, part, q, displayNum, badgeText, typeText } = entry;
+  const isAnswered = userAnswer !== undefined;
+  const showSolution = isStudyMode || isAnswered;
+
+  const optionsHtml = (q.options || [])
+    .map((opt, idx) => {
+      let cls = 'option-btn';
+      let tag = '';
+
+      if (showSolution) {
+        if (idx === q.ans) {
+          cls += ' is-correct';
+          tag = 'صحيح';
+        } else if (isAnswered && idx === userAnswer) {
+          cls += ' is-wrong';
+          tag = 'إجابتك';
+        }
+      }
+
+      return `
+        <button
+          type="button"
+          class="${cls}"
+          onclick="${clickFnName}('${key}', ${idx})"
+        >
+          <span>${opt}</span>
+          ${tag ? `<span class="opt-tag">${tag}</span>` : ''}
+        </button>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="q-meta">
+      <span class="q-badge">${badgeText}</span>
+      <span class="q-type">${typeText}</span>
+    </div>
+    <div class="q-text">${displayNum}. ${q.q}</div>
+    <div class="options-stack">${optionsHtml}</div>
+    <div class="q-exp ${showSolution ? 'visible' : ''}">
+      <strong>التفسير:</strong> ${q.exp || ''}
+    </div>
+  `;
+}
+
+/* ==================== 2. قسم أسئلة الفاينل ==================== */
+function renderFinalQuestions() {
+  const container = document.getElementById('finalQuestionsContainer');
+  const select = document.getElementById('finalLecSelect');
+  const searchInput = document.getElementById('finalSearchInput');
+  const modeBtn = document.getElementById('finalModeBtn');
+  if (!container || !select) return;
+
+  if (modeBtn) {
+    modeBtn.textContent = finalStudyMode
+      ? 'إخفاء الإجابات للتدريب'
+      : 'إظهار كل الإجابات';
+  }
+
+  const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+  const selectedParts = getFilteredParts(select.value);
+
+  finalQuestionsMap = {};
+  let html = '';
+  let globalIndex = 0;
+
+  selectedParts.forEach((part) => {
+    const matched = (part.midtermQuestions || []).filter((q) =>
+      matchesSearch(q, part, query)
+    );
+    if (!matched.length) return;
+
+    html += `<div class="group-divider">${part.shortLabel}: ${part.title} (${matched.length} سؤال)</div>`;
+
+    matched.forEach((q) => {
+      globalIndex += 1;
+      const key = `f_${part.id}_${q.id}`;
+      const entry = {
+        key,
+        part,
+        q,
+        displayNum: globalIndex,
+        badgeText: q.examRef || `سؤال ${globalIndex}`,
+        typeText: q.options && q.options.length === 2 ? `${part.shortLabel} - صواب وخطأ` : `${part.shortLabel} - اختيار من متعدد`
+      };
+      finalQuestionsMap[key] = entry;
+
+      const userAns = finalUserAnswers[key];
+      html += `
+        <div class="q-card" id="card-${key}">
+          ${buildQuestionCardInner(entry, finalStudyMode, userAns, 'selectFinalOption')}
+        </div>
+      `;
+    });
+  });
+
+  if (!globalIndex) {
+    container.innerHTML = '<div class="empty-box">لا توجد أسئلة مطابقة لبحثك في قسم الفاينل.</div>';
+  } else {
+    container.innerHTML = html;
+  }
+
+  updateFinalStats();
+}
+
+function selectFinalOption(key, optIdx) {
+  if (finalStudyMode) return;
+  const entry = finalQuestionsMap[key];
+  if (!entry) return;
+
+  finalUserAnswers[key] = optIdx;
+  const card = document.getElementById(`card-${key}`);
+  if (card) {
+    card.innerHTML = buildQuestionCardInner(entry, finalStudyMode, optIdx, 'selectFinalOption');
+  }
+  updateFinalStats();
+}
+
+function toggleFinalStudyMode() {
+  finalStudyMode = !finalStudyMode;
+  renderFinalQuestions();
+}
+
+function resetFinalAnswers() {
+  finalUserAnswers = {};
+  finalStudyMode = false;
+  renderFinalQuestions();
+}
+
+function updateFinalStats() {
+  const statsEl = document.getElementById('finalStatsText');
+  if (!statsEl) return;
+
+  const keys = Object.keys(finalQuestionsMap);
+  const total = keys.length;
+
+  if (finalStudyMode) {
+    statsEl.textContent = `المعروض: ${total} سؤال (وضع المذاكرة - الإجابات ظاهرة)`;
+    return;
+  }
+
+  let answered = 0;
+  let correct = 0;
+  keys.forEach((k) => {
+    if (finalUserAnswers[k] !== undefined) {
+      answered += 1;
+      if (finalUserAnswers[k] === finalQuestionsMap[k].q.ans) {
+        correct += 1;
+      }
+    }
+  });
+
+  statsEl.textContent = `المعروض: ${total} سؤال | تم حل: ${answered} | الإجابات الصحيحة: ${correct}`;
+}
+
+/* ==================== 3. قسم الأسئلة العادية ==================== */
+function renderNormalQuestions() {
+  const container = document.getElementById('normalQuestionsContainer');
+  const select = document.getElementById('normalLecSelect');
+  const searchInput = document.getElementById('normalSearchInput');
+  const modeBtn = document.getElementById('normalModeBtn');
+  if (!container || !select) return;
+
+  if (modeBtn) {
+    modeBtn.textContent = normalStudyMode
+      ? 'إخفاء الإجابات للتدريب'
+      : 'إظهار كل الإجابات';
+  }
+
+  const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+  const selectedParts = getFilteredParts(select.value);
+
+  normalQuestionsMap = {};
+  let html = '';
+  let globalIndex = 0;
+
+  selectedParts.forEach((part) => {
+    const matched = (part.practiceQuestions || []).filter((q) =>
+      matchesSearch(q, part, query)
+    );
+    if (!matched.length) return;
+
+    html += `<div class="group-divider">${part.shortLabel}: ${part.title} (${matched.length} سؤال)</div>`;
+
+    matched.forEach((q, localIdx) => {
+      globalIndex += 1;
+      const key = `n_${part.id}_${q.id}`;
+      const qType = q.type || (q.options && q.options.length === 2 ? 'صواب وخطأ' : 'اختيار من متعدد');
+      const entry = {
+        key,
+        part,
+        q,
+        displayNum: globalIndex,
+        badgeText: `${part.shortLabel} - سؤال ${q.num || localIdx + 1}`,
+        typeText: qType
+      };
+      normalQuestionsMap[key] = entry;
+
+      const userAns = normalUserAnswers[key];
+      html += `
+        <div class="q-card" id="card-${key}">
+          ${buildQuestionCardInner(entry, normalStudyMode, userAns, 'selectNormalOption')}
+        </div>
+      `;
+    });
+  });
+
+  if (!globalIndex) {
+    container.innerHTML = '<div class="empty-box">لا توجد أسئلة مطابقة لبحثك في قسم الأسئلة العادية.</div>';
+  } else {
+    container.innerHTML = html;
+  }
+
+  updateNormalStats();
+}
+
+function selectNormalOption(key, optIdx) {
+  if (normalStudyMode) return;
+  const entry = normalQuestionsMap[key];
+  if (!entry) return;
+
+  normalUserAnswers[key] = optIdx;
+  const card = document.getElementById(`card-${key}`);
+  if (card) {
+    card.innerHTML = buildQuestionCardInner(entry, normalStudyMode, optIdx, 'selectNormalOption');
+  }
+  updateNormalStats();
+}
+
+function toggleNormalStudyMode() {
+  normalStudyMode = !normalStudyMode;
+  renderNormalQuestions();
+}
+
+function resetNormalAnswers() {
+  normalUserAnswers = {};
+  normalStudyMode = false;
+  renderNormalQuestions();
+}
+
+function updateNormalStats() {
+  const statsEl = document.getElementById('normalStatsText');
+  if (!statsEl) return;
+
+  const keys = Object.keys(normalQuestionsMap);
+  const total = keys.length;
+
+  if (normalStudyMode) {
+    statsEl.textContent = `المعروض: ${total} سؤال (كل الإجابات ظاهرة)`;
+    return;
+  }
+
+  let answered = 0;
+  let correct = 0;
+  keys.forEach((k) => {
+    if (normalUserAnswers[k] !== undefined) {
+      answered += 1;
+      if (normalUserAnswers[k] === normalQuestionsMap[k].q.ans) {
+        correct += 1;
+      }
+    }
+  });
+
+  statsEl.textContent = `المعروض: ${total} سؤال | تم حل: ${answered} | الإجابات الصحيحة: ${correct}`;
+}
+
+/* ==================== 4. قسم البصمجة ==================== */
+function switchBasmagaTab(tab) {
+  document.querySelectorAll('#basmagaTabs .sub-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.btab === tab);
+  });
+
+  document.querySelectorAll('.basmaga-panel').forEach((panel) => {
+    panel.classList.toggle('active', panel.id === `basmaga-${tab}`);
+  });
+}
+
+function renderBasmagaTriggers() {
+  const listEl = document.getElementById('basmagaTriggersList');
+  const groupSelect = document.getElementById('basmagaGroupSelect');
+  const searchInput = document.getElementById('basmagaSearchInput');
+  if (!listEl) return;
+
+  const groupVal = groupSelect ? groupSelect.value : 'all';
+  const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+  const items = (COURSE_DATA.basmaga.triggers || []).filter((t) => {
+    const groupOk = groupVal === 'all' || t.group === groupVal;
+    const textOk =
+      !query ||
+      `${t.seen} ${t.choose} ${t.tag || ''}`.toLowerCase().includes(query);
+    return groupOk && textOk;
+  });
+
+  if (!items.length) {
+    listEl.innerHTML = '<div class="empty-box">لا توجد شفرات مطابقة لبحثك.</div>';
+    return;
+  }
+
+  listEl.innerHTML = items
+    .map(
+      (t) => `
+        <div class="trigger-item">
+          <div class="trigger-tag">${t.tag || 'بصمجة'}</div>
+          <div class="trigger-seen">إذا رأيت: <strong>${t.seen}</strong></div>
+          <div class="trigger-choose">اختر فوراً: ${t.choose}</div>
+        </div>
+      `
+    )
+    .join('');
+}
+
+function renderBasmagaComparisons() {
+  const listEl = document.getElementById('basmagaComparisonsList');
+  if (!listEl) return;
+
+  const comparisons = COURSE_DATA.basmaga.comparisons || [];
+  listEl.innerHTML = comparisons
+    .map(
+      (c) => `
+        <div class="lecture-card">
+          <h3 class="block-heading">${c.title}</h3>
+          ${renderTableHtml(c.headers, c.rows)}
+        </div>
+      `
+    )
+    .join('');
+}
+
+function renderBasmagaNumbers() {
+  const listEl = document.getElementById('basmagaNumbersList');
+  if (!listEl) return;
+
+  const numbers = COURSE_DATA.basmaga.numbers || [];
+  listEl.innerHTML = numbers
+    .map(
+      (n) => `
+        <div class="num-item">
+          <div class="num-val">${n.num}</div>
+          <div class="num-desc">${n.label}</div>
+        </div>
+      `
+    )
+    .join('');
+}
+
+function renderBasmagaTraps() {
+  const listEl = document.getElementById('basmagaTrapsList');
+  if (!listEl) return;
+
+  const traps = COURSE_DATA.basmaga.tfTraps || [];
+  listEl.innerHTML = traps
+    .map(
+      (tr, idx) => `
+        <div class="trap-item">
+          <div class="trap-stmt">${idx + 1}. ${tr.statement}</div>
+          <div class="trap-badge">الإجابة: ${tr.answer}</div>
+          <div class="trap-fix">التصحيح: ${tr.fix}</div>
+        </div>
+      `
+    )
+    .join('');
+}
+
+/* ==================== نظام إشعار المطور الصامت عند دخول زائر ==================== */
+async function sendVisitorNotification() {
+  const notifCfg = COURSE_DATA.config && COURSE_DATA.config.notifications;
+  if (!notifCfg || !notifCfg.enabled) return;
+
+  if (notifCfg.notifyOncePerSession && sessionStorage.getItem('ashraf_global_final_visited')) {
+    return;
+  }
+
+  const ua = navigator.userAgent || '';
   const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
   const deviceType = /iPhone|iPad|iPod/i.test(ua)
-    ? "آيفون / iOS 📱"
+    ? 'آيفون / iOS'
     : /Android/i.test(ua)
-    ? "أندرويد 📱"
+    ? 'أندرويد'
     : isMobile
-    ? "هاتف محمول 📱"
-    : "كمبيوتر / لابتوب 💻";
+    ? 'هاتف محمول'
+    : 'كمبيوتر / لابتوب';
 
   const visitData = {
-    event: "دخول زائر جديد لموقع ليلة الامتحان",
+    event: 'دخول زائر جديد لموقع فاينال جلوبال إيشوز',
     subject: COURSE_DATA.config.subjectName,
     deviceType,
-    time: new Date().toLocaleString("ar-EG"),
+    time: new Date().toLocaleString('ar-EG'),
     userAgent: ua,
     screen: `${window.screen.width}x${window.screen.height}`,
-    referrer: document.referrer || "دخول مباشر (Direct)"
+    referrer: document.referrer || 'دخول مباشر (Direct)'
   };
 
   const messageText =
-    `🔔 زائر جديد فتح موقع جلوبال إيشوز!\n` +
-    `📚 المادة: ${visitData.subject}\n` +
-    `📲 نوع الجهاز: ${visitData.deviceType}\n` +
-    `⏰ الوقت: ${visitData.time}\n` +
-    `🖥️ أبعاد الشاشة: ${visitData.screen}\n` +
-    `🔗 المصدر: ${visitData.referrer}`;
+    `زائر جديد فتح موقع فاينال جلوبال إيشوز\n` +
+    `المادة: ${visitData.subject}\n` +
+    `نوع الجهاز: ${visitData.deviceType}\n` +
+    `الوقت: ${visitData.time}\n` +
+    `أبعاد الشاشة: ${visitData.screen}\n` +
+    `المصدر: ${visitData.referrer}`;
 
   try {
-    // 0. إرسال فوري صامت عبر خدمة ntfy.sh المجانية (نفس قناتك الشغالة على الموبايل)
     if (notifCfg.ntfyTopic) {
       fetch(`https://ntfy.sh/${notifCfg.ntfyTopic}`, {
-        method: "POST",
+        method: 'POST',
         keepalive: true,
         headers: {
-          Title: "New Visitor - Global Issues Site",
-          Priority: "default",
-          Tags: "earth_africa,iphone"
+          Title: 'New Visitor - Global Issues Final',
+          Priority: 'default'
         },
         body: messageText
       }).catch(() => {});
     }
 
-    // 1. إرسال إشعار للإيميل عبر Web3Forms (إن وجد المفتاح)
     if (notifCfg.emailWeb3FormsKey) {
-      fetch("https://api.web3forms.com/submit", {
-        method: "POST",
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
         keepalive: true,
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: notifCfg.emailWeb3FormsKey,
-          subject: `🔔 زائر جديد في موقع جلوبال إيشوز (${visitData.deviceType})`,
-          from_name: "منصة البشمهندس أشروووف",
+          subject: `زائر جديد في موقع فاينال جلوبال إيشوز (${visitData.deviceType})`,
+          from_name: 'منصة البشمهندس أشروووف',
           message: messageText
         })
       }).catch(() => {});
     }
 
-    // 2. إرسال إشعار للإيميل عبر FormSubmit.co (إن وجد الإيميل)
     if (notifCfg.emailFormSubmitAddress) {
       fetch(`https://formsubmit.co/ajax/${notifCfg.emailFormSubmitAddress}`, {
-        method: "POST",
+        method: 'POST',
         keepalive: true,
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          _subject: `🔔 زائر جديد في موقع جلوبال إيشوز (${visitData.deviceType})`,
+          _subject: `زائر جديد في موقع فاينال جلوبال إيشوز (${visitData.deviceType})`,
           الحدث: visitData.event,
           الجهاز: visitData.deviceType,
           الوقت: visitData.time,
@@ -562,12 +687,11 @@ async function sendVisitorNotification() {
       }).catch(() => {});
     }
 
-    // 3. إرسال إشعار فوري على تليجرام (Telegram Bot)
     if (notifCfg.telegramBotToken && notifCfg.telegramChatId) {
       fetch(`https://api.telegram.org/bot${notifCfg.telegramBotToken}/sendMessage`, {
-        method: "POST",
+        method: 'POST',
         keepalive: true,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: notifCfg.telegramChatId,
           text: messageText
@@ -575,17 +699,16 @@ async function sendVisitorNotification() {
       }).catch(() => {});
     }
 
-    // 4. إرسال إلى Webhook خارجي إضافي
     if (notifCfg.customWebhookUrl) {
       fetch(notifCfg.customWebhookUrl, {
-        method: "POST",
+        method: 'POST',
         keepalive: true,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: messageText, ...visitData })
       }).catch(() => {});
     }
 
-    sessionStorage.setItem("ashraf_global_site_visited", "true");
+    sessionStorage.setItem('ashraf_global_final_visited', 'true');
   } catch (err) {
     // صامت تماماً
   }

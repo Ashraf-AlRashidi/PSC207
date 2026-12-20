@@ -1,49 +1,64 @@
 /* ==========================================================================
-   منصة البشمهندس أشروووف - Global Issues (PSC207)
-   تصميم عملي، نظيف، ومُصمم خصيصاً لشاشات الموبايل (Zero-Bloat Mobile-First UI)
+   منصة قضايا دولية معاصرة - إعداد البشمهندس أشروووف
+   تصميم بسيط، كلاسيكي، مريح للعين، ومضبوط 100% لشاشات الموبايل
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap');
 
 :root {
-  --bg-dark: #090d16;
-  --bg-card: #111827;
-  --bg-card-hover: #1a2333;
-  --border-glass: rgba(255, 255, 255, 0.09);
-  --border-gold: rgba(245, 158, 11, 0.4);
-  --primary: #0ea5e9;
-  --primary-glow: rgba(14, 165, 233, 0.25);
-  --cyan: #38bdf8;
-  --gold: #f59e0b;
-  --gold-light: #fde68a;
-  --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.14);
-  --rose: #ef4444;
-  --text-main: #f8fafc;
-  --text-2: #cbd5e1;
-  --text-muted: #94a3b8;
-  --radius-lg: 12px;
-  --radius-md: 10px;
-  --radius-sm: 8px;
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F3F6;
+  --border: #DCE1E8;
+  --text: #161B22;
+  --text-sec: #4B5563;
+  --text-muted: #6B7280;
+
+  --accent: #1E3A5F;
+  --accent-hover: #162C49;
+  --accent-soft: #EBF1F7;
+  --accent-text: #FFFFFF;
+
+  --note-bg: #FBF8F3;
+  --note-border: #A16207;
+
+  --ok-bg: #ECFDF3;
+  --ok-border: #86EFAC;
+  --ok-text: #166534;
+
+  --err-bg: #FEF2F2;
+  --err-border: #FCA5A5;
+  --err-text: #991B1B;
+
+  --radius: 10px;
+  --radius-sm: 7px;
 }
 
-body.light-mode {
-  --bg-dark: #f1f5f9;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f8fafc;
-  --border-glass: #e2e8f0;
-  --border-gold: rgba(217, 119, 6, 0.4);
-  --primary: #0284c7;
-  --cyan: #0284c7;
-  --gold: #d97706;
-  --emerald: #059669;
-  --emerald-soft: rgba(5, 150, 105, 0.1);
-  --rose: #dc2626;
-  --text-main: #0f172a;
-  --text-2: #334155;
-  --text-muted: #64748b;
+body.dark-mode {
+  --bg: #141619;
+  --surface: #1C1F24;
+  --surface-alt: #242830;
+  --border: #2F3540;
+  --text: #E6E9EE;
+  --text-sec: #B5BCC7;
+  --text-muted: #8C95A4;
+
+  --accent: #3B6EA5;
+  --accent-hover: #4A7EB5;
+  --accent-soft: #223042;
+  --accent-text: #FFFFFF;
+
+  --note-bg: #26221B;
+  --note-border: #B47B36;
+
+  --ok-bg: #172B21;
+  --ok-border: #2D6A4F;
+  --ok-text: #86EFAC;
+
+  --err-bg: #2E1A1A;
+  --err-border: #7F1D1D;
+  --err-text: #FCA5A5;
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -51,711 +66,711 @@ body.light-mode {
 }
 
 html {
+  width: 100%;
+  overflow-x: hidden;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-  background-color: var(--bg-dark);
-  background-image: none !important;
-  color: var(--text-main);
-  line-height: 1.65;
-  min-height: 100vh;
-  padding-bottom: 74px;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 15px;
   direction: rtl;
   text-align: right;
+  padding-bottom: 76px;
 }
 
-/* ==========================================================================
-   1. الشريط العلوي المدمج (غير ثابت على الشاشة فيختفي فوراً مع التحرك لأسفل)
-   ========================================================================== */
-.topbar {
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-glass);
+/* ==================== الهيدر العلوي البسيط ==================== */
+.site-header {
+  width: 100%;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   position: relative;
-  z-index: 100;
 }
 
-.topbar-inner {
-  max-width: 960px;
+.header-inner {
+  width: 100%;
+  max-width: 860px;
   margin: 0 auto;
-  padding: 8px 12px;
+  padding: 12px 14px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  flex-wrap: nowrap;
 }
 
-.topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.brand-wrap {
   min-width: 0;
   flex: 1 1 auto;
-  overflow: hidden;
 }
 
-.brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--emerald);
-  flex-shrink: 0;
-}
-
-.brand-title {
+.brand-name {
+  font-size: 1.05rem;
   font-weight: 800;
-  font-size: 0.86rem;
-  direction: ltr;
+  color: var(--accent);
+  line-height: 1.3;
+}
+
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.theme-btn {
+  flex-shrink: 0;
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 11px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
   white-space: nowrap;
 }
 
-.brand-sep {
-  color: var(--border-glass);
-  flex-shrink: 0;
+.desktop-tabs {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 14px 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
 }
 
-.brand-dev {
+.tab-btn {
+  background: var(--surface-alt);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+/* ==================== المحتوى الرئيسي ==================== */
+.container {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 12px 24px;
+}
+
+.page-section {
+  display: none;
+  width: 100%;
+  max-width: 100%;
+}
+
+.page-section.active {
+  display: block;
+}
+
+.section-head {
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: 1.18rem;
   font-weight: 800;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.section-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* ==================== شريط الأدوات والفلاتر (مضبوط 100% للموبايل) ==================== */
+.toolbar {
+  width: 100%;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
   font-size: 0.82rem;
-  color: var(--gold);
-  white-space: nowrap;
+  font-weight: 700;
+  color: var(--text-sec);
+}
+
+.select-input,
+.text-input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.topbar-end {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+.select-input:focus,
+.text-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
 }
 
-.dua-pill {
-  background: var(--emerald-soft);
-  color: var(--emerald);
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.icon-btn {
-  background: var(--bg-card-hover);
-  border: 1px solid var(--border-glass);
-  color: var(--text-main);
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-
-/* شريط التنقل للكمبيوتر فقط */
-.desktop-nav {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 12px 8px;
+.toolbar-actions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr auto;
   gap: 8px;
+  width: 100%;
 }
 
-.main-nav-btn {
-  background: var(--bg-card-hover);
-  color: var(--text-2);
-  border: 1px solid var(--border-glass);
-  padding: 7px 10px;
+.btn {
+  padding: 9px 14px;
   border-radius: var(--radius-sm);
   font-family: inherit;
+  font-size: 0.86rem;
   font-weight: 700;
-  font-size: 0.85rem;
   cursor: pointer;
-}
-
-.main-nav-btn.active {
-  background: var(--emerald);
-  color: #fff;
-  border-color: var(--emerald);
-}
-
-/* ==========================================================================
-   2. المحتوى الرئيسي وشريط الأجزاء والتبويبات المدمج
-   ========================================================================== */
-.main-wrapper {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 10px 10px 24px;
-}
-
-.section-view {
-  display: none;
-}
-
-.section-view.active {
-  display: block;
-}
-
-.compact-controls {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-lg);
-  padding: 8px;
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-/* أزرار الأجزاء الـ 4 في سطر واحد مدمج ومريح */
-.parts-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-}
-
-.part-pill-btn {
-  background: var(--bg-card-hover);
-  color: var(--text-2);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-sm);
-  padding: 6px 4px;
-  font-family: inherit;
-  font-weight: 800;
-  font-size: 0.8rem;
-  cursor: pointer;
+  border: 1px solid transparent;
   text-align: center;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.part-pill-btn.active {
-  background: var(--emerald);
-  color: #fff;
-  border-color: var(--emerald);
-}
-
-/* التبويبات الـ 3 الفرعية داخل الجزء في سطر واحد */
-.sub-tabs-bar {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  background: var(--bg-dark);
-  padding: 4px;
-  border-radius: var(--radius-sm);
-}
-
-.sub-tab-btn {
-  background: transparent;
-  color: var(--text-muted);
-  border: none;
-  border-radius: 6px;
-  padding: 6px 4px;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.78rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.sub-tab-btn.active {
-  background: var(--bg-card);
-  color: var(--emerald);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-/* شريط عنوان الجزء المختار (سطر واحد أنيق بدون إهدار مساحة) */
-.active-part-strip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 0 4px;
-}
-
-.part-tag {
-  background: var(--emerald-soft);
-  color: var(--emerald);
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
-.part-heading {
-  font-size: 0.96rem;
-  font-weight: 800;
-  color: var(--text-main);
-  line-height: 1.35;
-}
-
-/* ==========================================================================
-   3. كروت الشرح والملخصات
-   ========================================================================== */
-.summary-box, .glass-panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  margin-bottom: 10px;
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border-glass);
-}
-
-.panel-title {
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: var(--emerald);
-}
-
-.sub-section {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-lg);
-  padding: 13px;
-  margin-bottom: 10px;
-}
-
-.sub-heading {
-  font-size: 0.96rem;
-  font-weight: 800;
-  color: var(--emerald);
-  margin-bottom: 8px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--border-glass);
-}
-
-.points-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.88rem;
-  color: var(--text-2);
-}
-
-.points-list li {
-  background: var(--bg-card-hover);
-  border: 1px solid var(--border-glass);
-  padding: 8px 11px;
-  border-radius: 8px;
-}
-
-.sub-block-card {
-  background: rgba(14, 165, 233, 0.05);
-  border: 1px solid var(--border-glass);
-  border-right: 3px solid var(--gold);
-  border-radius: 10px;
-  padding: 11px;
-  margin-bottom: 9px;
-}
-
-.sub-block-title {
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: var(--gold);
-  margin-bottom: 6px;
-}
-
-/* ==========================================================================
-   4. الأزرار وكروت الأسئلة
-   ========================================================================== */
-.btn-primary, .btn-gold, .btn-outline {
-  padding: 7px 13px;
-  border-radius: 8px;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.84rem;
-  cursor: pointer;
-  border: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  text-decoration: none;
-}
-
-.btn-gold {
-  background: var(--gold);
-  color: #fff;
 }
 
 .btn-primary {
-  background: var(--emerald);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
-.btn-outline {
-  background: var(--bg-card-hover);
-  color: var(--text-main);
-  border: 1px solid var(--border-glass);
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
 }
 
-.controls-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
+.stats-line {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-sec);
+  padding-top: 2px;
+}
+
+/* ==================== كروت الشرح بالترتيب ==================== */
+.lecture-card {
+  width: 100%;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.lecture-header {
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--accent-soft);
+}
+
+.lecture-badge {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 5px;
+  margin-bottom: 5px;
+}
+
+.lecture-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.block-group {
+  margin-bottom: 14px;
+}
+
+.block-group:last-child {
+  margin-bottom: 0;
+}
+
+.block-heading {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.sub-block {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
-  border-radius: var(--radius-md);
   margin-bottom: 10px;
 }
 
-.search-input {
-  flex: 1;
-  min-width: 190px;
-  padding: 7px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--border-glass);
-  background: var(--bg-card-hover);
-  color: var(--text-main);
-  font-family: inherit;
-  font-size: 0.86rem;
+.sub-block-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
 }
 
-.question-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-lg);
+.bullet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bullet-list li {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.89rem;
+  color: var(--text-sec);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.sub-block .bullet-list li {
+  background: var(--surface);
+}
+
+.bullet-list li strong {
+  color: var(--text);
+}
+
+/* الجداول - تمرير داخلي فقط بدون توسيع الصفحة أبداً */
+.table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+
+.data-table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  text-align: right;
+}
+
+.data-table th {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-sec);
+  vertical-align: top;
+}
+
+.data-table td:first-child {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==================== كروت الأسئلة ==================== */
+.group-divider {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-right: 4px solid var(--accent);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 800;
+  margin: 16px 0 10px;
+}
+
+.group-divider:first-child {
+  margin-top: 0;
+}
+
+.q-card {
+  width: 100%;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 13px;
   margin-bottom: 10px;
 }
 
-.question-header {
+.q-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 7px;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 
-.q-num {
-  background: var(--emerald-soft);
-  color: var(--emerald);
+.q-badge {
+  background: var(--surface-alt);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
   font-weight: 800;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 5px;
+}
+
+.q-type {
   font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .q-text {
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   font-weight: 800;
-  margin-bottom: 9px;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
-.options-list {
-  display: grid;
-  gap: 6px;
+.options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
 }
 
 .option-btn {
   width: 100%;
+  max-width: 100%;
   text-align: right;
-  padding: 8px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--border-glass);
-  background: var(--bg-card-hover);
-  color: var(--text-main);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
   font-family: inherit;
-  font-size: 0.87rem;
+  font-size: 0.88rem;
   font-weight: 600;
+  line-height: 1.5;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
-.option-btn.correct {
-  background: var(--emerald-soft) !important;
-  border-color: var(--emerald) !important;
-  color: var(--emerald) !important;
+.option-btn span:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.opt-tag {
+  flex-shrink: 0;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
-.option-btn.wrong {
-  background: rgba(239, 68, 68, 0.15) !important;
-  border-color: var(--rose) !important;
-  color: var(--rose) !important;
+.option-btn.is-correct {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-text);
+  font-weight: 700;
+}
+
+.option-btn.is-wrong {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+  color: var(--err-text);
 }
 
 .q-exp {
-  margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(245, 158, 11, 0.12);
-  border-right: 3px solid var(--gold);
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--note-bg);
+  border-right: 3px solid var(--note-border);
   font-size: 0.84rem;
+  color: var(--text-sec);
   display: none;
+  overflow-wrap: break-word;
 }
 
 .q-exp.visible {
   display: block;
 }
 
-/* ==========================================================================
-   5. البصمجة والفلاش كاردز والامتحان
-   ========================================================================== */
-.flashcard-container {
-  max-width: 600px;
-  margin: 0 auto 6px;
-  text-align: center;
+.q-exp strong {
+  color: var(--text);
 }
 
-.flashcard-box {
-  background: var(--bg-card-hover);
-  border: 1.5px solid var(--border-gold);
-  border-radius: 14px;
-  min-height: 155px;
-  padding: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  margin-bottom: 10px;
-}
-
-.fc-hint {
-  font-size: 0.76rem;
-  color: var(--gold);
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.fc-content {
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.triggers-grid {
+/* ==================== قسم البصمجة ==================== */
+.basmaga-tabs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-bottom: 12px;
+  width: 100%;
 }
 
-.trigger-card {
-  background: var(--bg-card-hover);
-  border: 1px solid var(--border-glass);
-  border-right: 3px solid var(--gold);
-  border-radius: 10px;
-  padding: 10px;
+.sub-btn {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sub-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.basmaga-panel {
+  display: none;
+}
+
+.basmaga-panel.active {
+  display: block;
+}
+
+.trigger-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  margin-bottom: 9px;
 }
 
 .trigger-tag {
   display: inline-block;
-  font-size: 0.7rem;
+  font-size: 0.73rem;
   font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 99px;
-  background: rgba(245, 158, 11, 0.16);
-  color: var(--gold);
-  margin-bottom: 4px;
-}
-
-.trigger-seen {
-  font-size: 0.84rem;
-  color: var(--text-muted);
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 8px;
+  border-radius: 4px;
   margin-bottom: 5px;
 }
 
-.trigger-choose {
+.trigger-seen {
   font-size: 0.88rem;
+  color: var(--text-sec);
+  margin-bottom: 5px;
+}
+
+.trigger-seen strong {
+  color: var(--text);
+}
+
+.trigger-choose {
+  font-size: 0.89rem;
   font-weight: 800;
-  color: var(--emerald);
-  background: var(--emerald-soft);
-  padding: 6px 9px;
-  border-radius: 7px;
+  color: var(--ok-text);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
 }
 
 .numbers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  width: 100%;
 }
 
-.num-card {
-  background: var(--bg-card-hover);
-  border: 1px solid var(--border-glass);
-  border-radius: 10px;
-  padding: 10px;
+.num-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 9px;
   text-align: center;
+  min-width: 0;
 }
 
 .num-val {
-  font-size: 1.15rem;
-  font-weight: 900;
-  color: var(--gold);
-  margin-bottom: 2px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 4px;
+  overflow-wrap: break-word;
 }
 
-.num-label {
-  font-size: 0.8rem;
-  color: var(--text-2);
+.num-desc {
+  font-size: 0.78rem;
+  color: var(--text-sec);
+  line-height: 1.45;
 }
 
-.trap-card {
-  background: var(--bg-card-hover);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-right: 4px solid var(--rose);
-  border-radius: 10px;
-  padding: 10px;
-  margin-bottom: 8px;
+.trap-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--err-text);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  margin-bottom: 9px;
 }
 
 .trap-stmt {
+  font-size: 0.9rem;
   font-weight: 800;
-  font-size: 0.88rem;
-  margin-bottom: 4px;
+  color: var(--text);
+  margin-bottom: 5px;
 }
 
-.trap-ans {
+.trap-badge {
   display: inline-block;
-  background: rgba(239, 68, 68, 0.15);
-  color: var(--rose);
+  font-size: 0.75rem;
   font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 6px;
-  font-size: 0.76rem;
-  margin-bottom: 4px;
+  background: var(--err-bg);
+  color: var(--err-text);
+  padding: 1px 8px;
+  border-radius: 4px;
+  margin-bottom: 5px;
 }
 
 .trap-fix {
-  color: var(--emerald);
+  font-size: 0.86rem;
   font-weight: 700;
-  font-size: 0.84rem;
+  color: var(--ok-text);
 }
 
-.exam-top-bar {
-  position: sticky;
-  top: 6px;
-  z-index: 90;
-  background: var(--bg-card);
-  border: 1px solid var(--gold);
-  border-radius: 10px;
-  padding: 8px 12px;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.timer-badge {
-  font-size: 0.95rem;
-  font-weight: 900;
-  color: var(--gold);
-  background: rgba(245, 158, 11, 0.14);
-  padding: 3px 9px;
-  border-radius: 8px;
-}
-
-.certificate-box {
-  background: var(--bg-card);
-  border: 2px solid var(--gold);
-  border-radius: 14px;
-  padding: 1.4rem;
+.empty-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
   text-align: center;
-  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
-/* ==========================================================================
-   6. شريط الموبايل السفلي واستجابة شاشة الهاتف
-   ========================================================================== */
-.mobile-dock {
+/* ==================== الفوتر وشريط الموبايل السفلي ==================== */
+.site-footer {
+  width: 100%;
+  max-width: 860px;
+  margin: 12px auto 0;
+  padding: 14px 12px 24px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-sec);
+  font-size: 0.86rem;
+}
+
+.footer-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.mobile-nav {
   display: none;
 }
 
 @media (max-width: 768px) {
-  .desktop-nav {
+  .desktop-tabs {
     display: none;
   }
 
-  .brand-title,
-  .brand-sep {
-    display: none;
-  }
-
-  .topbar-inner {
-    padding: 7px 10px;
-    gap: 8px;
-  }
-
-  .brand-dev {
-    font-size: 0.78rem;
-  }
-
-  .dua-pill {
-    font-size: 0.68rem;
-    padding: 3px 8px;
-  }
-
-  .mobile-dock {
+  .mobile-nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
+    width: 100%;
     z-index: 200;
-    background: var(--bg-card);
-    border-top: 1px solid var(--border-glass);
-    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .dock-item {
+  .mnav-btn {
+    width: 100%;
+    min-width: 0;
     background: transparent;
     border: none;
+    border-top: 3px solid transparent;
     color: var(--text-muted);
     font-family: inherit;
-    padding: 5px 2px;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    cursor: pointer;
-  }
-
-  .dock-ic {
-    font-size: 1.1rem;
-  }
-
-  .dock-lbl {
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     font-weight: 700;
+    line-height: 1.3;
+    padding: 10px 4px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .dock-item.active {
-    color: var(--emerald);
-    background: var(--emerald-soft);
+  .mnav-btn.active {
+    color: var(--accent);
+    border-top-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 800;
   }
 }
 
-@media (max-width: 360px) {
-  .dua-pill {
-    font-size: 0.63rem;
-    padding: 2px 6px;
+@media (min-width: 640px) {
+  .basmaga-tabs {
+    grid-template-columns: repeat(4, 1fr);
   }
-  .brand-dev {
-    font-size: 0.74rem;
+  .numbers-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

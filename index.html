@@ -3,238 +3,179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#F6F7F9" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Global Issues (PSC207) | البشمهندس أشروووف</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <style>
-    /* حماية ضد كاش متصفح الموبايل على GitHub Pages */
-    .topbar { background: var(--bg-card, #111827); border-bottom: 1px solid rgba(255,255,255,0.09); position: relative; }
-    .topbar-inner { max-width: 960px; margin: 0 auto; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
-    .topbar-brand { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
-    .brand-dev { font-weight: 800; font-size: 0.8rem; color: #f59e0b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .topbar-end { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .dua-pill { background: rgba(16,185,129,0.14); color: #10b981; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
-    .icon-btn { background: #1a2333; border: 1px solid rgba(255,255,255,0.09); color: #f8fafc; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .desktop-nav { max-width: 960px; margin: 0 auto; padding: 0 12px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .main-nav-btn, .part-pill-btn, .sub-tab-btn, .dock-item { font-family: 'Cairo', sans-serif; cursor: pointer; }
-    .main-nav-btn { background: #1a2333; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.09); padding: 7px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; }
-    .main-nav-btn.active, .part-pill-btn.active { background: #10b981 !important; color: #fff !important; border-color: #10b981 !important; }
-    .compact-controls { background: #111827; border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 8px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .parts-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .part-pill-btn { background: #1a2333; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; padding: 6px 4px; font-weight: 800; font-size: 0.8rem; text-align: center; }
-    .sub-tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #090d16; padding: 4px; border-radius: 8px; }
-    .sub-tab-btn { background: transparent; color: #94a3b8; border: none; border-radius: 6px; padding: 6px 4px; font-weight: 700; font-size: 0.78rem; }
-    .sub-tab-btn.active { background: #111827; color: #10b981; }
-    .active-part-strip { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 0 4px; }
-    .part-tag { background: rgba(16,185,129,0.14); color: #10b981; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; flex-shrink: 0; }
-    .part-heading { font-size: 0.96rem; font-weight: 800; line-height: 1.35; }
-    .mobile-dock { display: none; }
-    @media (max-width: 768px) {
-      .desktop-nav, .brand-title, .brand-sep { display: none !important; }
-      .mobile-dock { display: grid !important; grid-template-columns: repeat(4, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: #111827; border-top: 1px solid rgba(255,255,255,0.09); padding: 5px 6px; }
-      .dock-item { background: transparent; border: none; color: #94a3b8; padding: 5px 2px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-      .dock-item.active { color: #10b981; background: rgba(16,185,129,0.14); }
-      .dock-ic { font-size: 1.1rem; }
-      .dock-lbl { font-size: 0.7rem; font-weight: 700; }
-    }
-  </style>
+  <title>قضايا دولية معاصرة - فاينال | البشمهندس أشروووف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
 
-  <!-- ==================== هيدر مدمج ونظيف جداً (لا يأخذ مساحة ويختفي مع التحرك في الصفحة) ==================== -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-brand">
-        <span class="brand-dot"></span>
-        <span class="brand-title">Global Issues</span>
-        <span class="brand-sep">|</span>
-        <span class="brand-dev">👑 البشمهندس أشروووف</span>
+  <!-- الهيدر العلوي البسيط (غير ثابت حتى يختفي مع التمرير على الموبايل) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-name">البشمهندس أشروووف</div>
+        <div class="brand-sub">قضايا دولية معاصرة (PSC207) - مراجعة الفاينال</div>
       </div>
-
-      <div class="topbar-end">
-        <span class="dua-pill">أسألكم دعوة حلوة من القلب ❤️</span>
-        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">
-          ☀️
-        </button>
-      </div>
+      <button id="themeToggleBtn" class="theme-btn" type="button" onclick="toggleTheme()">
+        الوضع الليلي
+      </button>
     </div>
 
-    <!-- شريط التنقل للكمبيوتر فقط (على الموبايل يظهر شريط سفلي أنيق) -->
-    <nav class="desktop-nav" aria-label="أقسام الموقع">
-      <button class="main-nav-btn active" data-sec="summaries" onclick="switchMainSection('summaries')">📚 التلخيصات والأجزاء</button>
-      <button class="main-nav-btn" data-sec="basmaga" onclick="switchMainSection('basmaga')">⚡ بصمجة أشروووف</button>
-      <button class="main-nav-btn" data-sec="exam" onclick="switchMainSection('exam')">📄 امتحان السنة اللي فاتت</button>
-      <button class="main-nav-btn" data-sec="simulator" onclick="switchMainSection('simulator')">🎯 اختبر نفسك (محاكي)</button>
+    <!-- القائمة العلوية للكمبيوتر -->
+    <nav class="desktop-tabs" aria-label="الأقسام الرئيسية">
+      <button class="tab-btn active" data-sec="explain" type="button" onclick="switchSection('explain')">الشرح</button>
+      <button class="tab-btn" data-sec="final" type="button" onclick="switchSection('final')">أسئلة الفاينل</button>
+      <button class="tab-btn" data-sec="normal" type="button" onclick="switchSection('normal')">الأسئلة العادية</button>
+      <button class="tab-btn" data-sec="basmaga" type="button" onclick="switchSection('basmaga')">البصمجة</button>
     </nav>
   </header>
 
-  <!-- ==================== المحتوى الرئيسي ==================== -->
-  <main class="main-wrapper">
+  <main class="container">
 
-    <!-- ==================== 1. قسم التلخيصات والأجزاء (كل جزء لوحده: تلخيص + أسئلة + ميد سابق) ==================== -->
-    <section id="sec-summaries" class="section-view active">
-      <!-- شريط اختيار الجزء والتبويب الفرعي في مساحة مدمجة جداً للموبايل -->
-      <div class="compact-controls">
-        <!-- سطر اختيار الجزء (الجزء 1، الجزء 2، الجزء 3، الجزء 4) -->
-        <div id="partsPillsBar" class="parts-bar"></div>
-
-        <!-- سطر التبويبات الـ 3 داخل كل جزء -->
-        <div class="sub-tabs-bar" id="partSubTabsBar">
-          <button class="sub-tab-btn active" data-tab="summary" onclick="switchPartSubTab('summary')">📖 التلخيص</button>
-          <button class="sub-tab-btn" data-tab="practice" onclick="switchPartSubTab('practice')">❓ أسئلة الجزء</button>
-          <button class="sub-tab-btn" data-tab="midterm" onclick="switchPartSubTab('midterm')">🎯 الميد اللي فات</button>
-        </div>
+    <!-- 1. قسم الشرح كامل بالترتيب -->
+    <section id="sec-explain" class="page-section active">
+      <div class="section-head">
+        <h1 class="section-title">الشرح الكامل للمنهج بالترتيب</h1>
+        <p class="section-desc">جميع المحاضرات من المحاضرة الأولى حتى الثانية عشرة مرتبة ومنظمة.</p>
       </div>
 
-      <!-- شريط عنوان الجزء المختار (سطر واحد أنيق) -->
-      <div class="active-part-strip">
-        <span id="activePartBadge" class="part-tag">الجزء الأول</span>
-        <h1 id="activePartTitle" class="part-heading">مدخل للقضايا البيئية والنظم الإيكولوجية</h1>
+      <div class="toolbar">
+        <label class="field-label" for="explainLecSelect">اختر المحاضرة:</label>
+        <select id="explainLecSelect" class="select-input" onchange="renderExplainSection()"></select>
       </div>
 
-      <!-- محتوى الجزء المختار -->
-      <div id="activePartContent"></div>
+      <div id="explainContainer"></div>
     </section>
 
-    <!-- ==================== 2. قسم البصمجة 🔥 (BASMAGA) ==================== -->
-    <section id="sec-basmaga" class="section-view">
-      <div class="active-part-strip" style="margin-bottom:12px;">
-        <span class="part-tag" style="background:rgba(245,158,11,0.18); color:var(--gold);">🔥 كبسولة التقفيل</span>
-        <h1 class="part-heading">قسم البصمجة الذكية — البشمهندس أشروووف</h1>
+    <!-- 2. قسم أسئلة الفاينل -->
+    <section id="sec-final" class="page-section">
+      <div class="section-head">
+        <h1 class="section-title">أسئلة الفاينل</h1>
+        <p class="section-desc">أسئلة الامتحان السابق وأهم أسئلة الفاينل مرتبة حسب المحاضرات (من م1 إلى م12).</p>
       </div>
 
-      <!-- فلاش كاردز البصمجة السريعة -->
-      <div class="glass-panel" style="margin-bottom:14px;">
-        <div class="panel-header">
-          <h3 class="panel-title">🃏 فلاش كاردز البصمجة (اضغط لقلب الكارت)</h3>
-        </div>
-        <div class="flashcard-container">
-          <div id="flashcardBox" class="flashcard-box" onclick="flipFlashcard()"></div>
-          <div style="display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="nextFlashcard(-1)">➡️ السابق</button>
-            <button class="btn-gold" onclick="flipFlashcard()">🔄 اقلب</button>
-            <button class="btn-outline" onclick="randomFlashcard()" style="color:var(--text-main); border-color:var(--border-glass);">🎲 عشوائي</button>
-            <button class="btn-primary" onclick="nextFlashcard(1)">التالي ⬅️</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- شفرات البصمجة: أول ما تشوف ... اختار ... -->
-      <div class="glass-panel" style="margin-bottom:14px;">
-        <div class="panel-header" style="flex-wrap:wrap; gap:0.6rem;">
-          <h3 class="panel-title">⚡ شفرات البصمجة (أول ما تشوف ⬅️ اختار فوراً)</h3>
-          <input
-            type="text"
-            id="basmagaSearch"
-            class="search-input"
-            placeholder="🔍 ابحث في شفرات البصمجة..."
-            oninput="filterBasmagaTriggers()"
-          />
-        </div>
-        <div id="basmagaTriggersGrid" class="triggers-grid"></div>
-      </div>
-
-      <!-- بصمجة الأرقام والتواريخ -->
-      <div class="glass-panel" style="margin-bottom:14px;">
-        <div class="panel-header">
-          <h3 class="panel-title">🔢 بصمجة كل أرقام ونسب المنهج</h3>
-        </div>
-        <div id="basmagaNumbersGrid" class="numbers-grid"></div>
-      </div>
-
-      <!-- فخاخ وتركات صح وغلط -->
-      <div class="glass-panel">
-        <div class="panel-header">
-          <h3 class="panel-title">🚨 فخاخ وتركات أسئلة (True / False)</h3>
-        </div>
-        <div id="basmagaTrapsList"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. قسم امتحان السنة اللي فاتت (PAST EXAM) ==================== -->
-    <section id="sec-exam" class="section-view">
-      <div class="active-part-strip" style="margin-bottom:12px;">
-        <span class="part-tag">📄 88 سؤال</span>
-        <h1 class="part-heading">امتحان وبنك أسئلة السنة اللي فاتت بالحل النموذجي</h1>
-      </div>
-
-      <div class="controls-bar">
+      <div class="toolbar">
+        <select id="finalLecSelect" class="select-input" onchange="renderFinalQuestions()"></select>
         <input
-          type="text"
-          id="pastExamSearch"
-          class="search-input"
-          placeholder="🔍 ابحث في أسئلة الامتحان السابق..."
-          oninput="renderPastExamPaper()"
+          type="search"
+          id="finalSearchInput"
+          class="text-input"
+          placeholder="ابحث داخل أسئلة الفاينل..."
+          oninput="renderFinalQuestions()"
         />
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <a class="btn-gold" href="global.pdf" target="_blank" style="padding:0.45rem 0.9rem; font-size:0.85rem;">📥 PDF المحلول</a>
-          <a class="btn-primary" href="4_5820977512800331003.pdf" target="_blank" style="padding:0.45rem 0.9rem; font-size:0.85rem;">📄 PDF بدون حل</a>
-        </div>
-      </div>
-
-      <div id="pastPaperQuestions"></div>
-    </section>
-
-    <!-- ==================== 4. قسم اختبر نفسك (محاكي الامتحان التفاعلي) ==================== -->
-    <section id="sec-simulator" class="section-view">
-      <div class="glass-panel" style="margin-bottom:14px;">
-        <h2 style="font-size:1.15rem; font-weight:800; margin-bottom:0.4rem; color:var(--gold);">
-          🎯 محاكي الامتحان التفاعلي بالوقت
-        </h2>
-        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.85rem;">
-          اختبر نفسك في أسئلة عشوائية أو الامتحان الكامل مع تايمر وتصحيح تلقائي فوري!
-        </p>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="btn-gold" onclick="startExamSimulator(20)">⚡ اختبار سريع (20 سؤال)</button>
-          <button class="btn-primary" onclick="startExamSimulator(40)">⏱️ محاكي الفاينال (40 سؤال)</button>
-          <button class="btn-outline" style="color:var(--text-main); border-color:var(--border-glass);" onclick="startExamSimulator(88)">🔥 الشامل (88 سؤال)</button>
-        </div>
-      </div>
-
-      <div id="examSimulatorArea" style="display:none;">
-        <div class="exam-top-bar">
-          <div>
-            <strong style="color:var(--gold); font-size:0.9rem;">👑 لجنة الاختبار</strong>
-            <div id="examProgressText" style="font-size:0.8rem; color:#cbd5e1;"></div>
-          </div>
-          <div id="examTimerDisplay" class="timer-badge">⏱️ 30:00</div>
-          <button class="btn-gold" style="padding:0.4rem 0.85rem; font-size:0.82rem;" onclick="finishExamSimulator()">
-            ✅ تسليم الورقة
+        <div class="toolbar-actions">
+          <button id="finalModeBtn" class="btn btn-primary" type="button" onclick="toggleFinalStudyMode()">
+            إخفاء الإجابات للتدريب
+          </button>
+          <button class="btn btn-secondary" type="button" onclick="resetFinalAnswers()">
+            تصفير
           </button>
         </div>
+        <div id="finalStatsText" class="stats-line"></div>
+      </div>
 
-        <div id="examCertificateContainer"></div>
-        <div id="simulatorQuestionsList"></div>
+      <div id="finalQuestionsContainer"></div>
+    </section>
+
+    <!-- 3. قسم الأسئلة العادية -->
+    <section id="sec-normal" class="page-section">
+      <div class="section-head">
+        <h1 class="section-title">الأسئلة العادية</h1>
+        <p class="section-desc">أسئلة اختيار من متعدد وصواب وخطأ للمذاكرة والتدريب على كل محاضرة بالترتيب.</p>
+      </div>
+
+      <div class="toolbar">
+        <select id="normalLecSelect" class="select-input" onchange="renderNormalQuestions()"></select>
+        <input
+          type="search"
+          id="normalSearchInput"
+          class="text-input"
+          placeholder="ابحث داخل الأسئلة العادية..."
+          oninput="renderNormalQuestions()"
+        />
+        <div class="toolbar-actions">
+          <button id="normalModeBtn" class="btn btn-primary" type="button" onclick="toggleNormalStudyMode()">
+            إظهار كل الإجابات
+          </button>
+          <button class="btn btn-secondary" type="button" onclick="resetNormalAnswers()">
+            تصفير
+          </button>
+        </div>
+        <div id="normalStatsText" class="stats-line"></div>
+      </div>
+
+      <div id="normalQuestionsContainer"></div>
+    </section>
+
+    <!-- 4. قسم البصمجة -->
+    <section id="sec-basmaga" class="page-section">
+      <div class="section-head">
+        <h1 class="section-title">البصمجة</h1>
+        <p class="section-desc">ملخص سريع للشفرات والمقارنات والأرقام وفخاخ الصح والخطأ ليلة الامتحان.</p>
+      </div>
+
+      <div class="basmaga-tabs" id="basmagaTabs">
+        <button class="sub-btn active" data-btab="triggers" type="button" onclick="switchBasmagaTab('triggers')">الشفرات السريعة</button>
+        <button class="sub-btn" data-btab="comparisons" type="button" onclick="switchBasmagaTab('comparisons')">المقارنات</button>
+        <button class="sub-btn" data-btab="numbers" type="button" onclick="switchBasmagaTab('numbers')">الأرقام والتواريخ</button>
+        <button class="sub-btn" data-btab="traps" type="button" onclick="switchBasmagaTab('traps')">فخاخ صح وخطأ</button>
+      </div>
+
+      <div id="basmaga-triggers" class="basmaga-panel active">
+        <div class="toolbar">
+          <select id="basmagaGroupSelect" class="select-input" onchange="renderBasmagaTriggers()">
+            <option value="all">كل المحاضرات (م1 إلى م12)</option>
+            <option value="mid">المحاضرات م1 إلى م5</option>
+            <option value="res">المحاضرات م6 إلى م8 (جوفية وتحلية وصرف)</option>
+            <option value="poll">المحاضرات م9 إلى م11 (جودة وتلوث ومناخ)</option>
+            <option value="conf">المحاضرة م12 (النزاعات والعدالة المائية)</option>
+          </select>
+          <input
+            type="search"
+            id="basmagaSearchInput"
+            class="text-input"
+            placeholder="ابحث في شفرات البصمجة..."
+            oninput="renderBasmagaTriggers()"
+          />
+        </div>
+        <div id="basmagaTriggersList"></div>
+      </div>
+
+      <div id="basmaga-comparisons" class="basmaga-panel">
+        <div id="basmagaComparisonsList"></div>
+      </div>
+
+      <div id="basmaga-numbers" class="basmaga-panel">
+        <div id="basmagaNumbersList" class="numbers-grid"></div>
+      </div>
+
+      <div id="basmaga-traps" class="basmaga-panel">
+        <div id="basmagaTrapsList"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== شريط الموبايل السفلي (4 أقسام واضحة بضغطة واحدة) ==================== -->
-  <nav class="mobile-dock" aria-label="التنقل السريع">
-    <button class="dock-item active" data-sec="summaries" onclick="switchMainSection('summaries')" type="button">
-      <span class="dock-ic">📚</span>
-      <span class="dock-lbl">التلخيصات</span>
-    </button>
-    <button class="dock-item" data-sec="basmaga" onclick="switchMainSection('basmaga')" type="button">
-      <span class="dock-ic">⚡</span>
-      <span class="dock-lbl">البصمجة</span>
-    </button>
-    <button class="dock-item" data-sec="exam" onclick="switchMainSection('exam')" type="button">
-      <span class="dock-ic">📄</span>
-      <span class="dock-lbl">امتحان سابق</span>
-    </button>
-    <button class="dock-item" data-sec="simulator" onclick="switchMainSection('simulator')" type="button">
-      <span class="dock-ic">🎯</span>
-      <span class="dock-lbl">اختبر نفسك</span>
-    </button>
+  <footer class="site-footer">
+    <div>إعداد: <strong>البشمهندس أشروووف</strong></div>
+    <div class="footer-note">قضايا دولية معاصرة - أسألكم دعوة حلوة من القلب</div>
+  </footer>
+
+  <!-- شريط التنقل السفلي الثابت للموبايل (4 أقسام واضحة وبسيطة) -->
+  <nav class="mobile-nav" aria-label="التنقل على الموبايل">
+    <button class="mnav-btn active" data-sec="explain" type="button" onclick="switchSection('explain')">الشرح</button>
+    <button class="mnav-btn" data-sec="final" type="button" onclick="switchSection('final')">أسئلة الفاينل</button>
+    <button class="mnav-btn" data-sec="normal" type="button" onclick="switchSection('normal')">الأسئلة العادية</button>
+    <button class="mnav-btn" data-sec="basmaga" type="button" onclick="switchSection('basmaga')">البصمجة</button>
   </nav>
 
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
